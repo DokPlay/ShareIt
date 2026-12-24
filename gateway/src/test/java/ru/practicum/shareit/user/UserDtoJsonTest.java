@@ -16,12 +16,12 @@ class UserDtoJsonTest {
 
     @Test
     void testUserDto() throws Exception {
-        UserDto userDto = new UserDto(1L, "John", "john@test.com");
+        UserDto userDto = new UserDto(1L, "John", "john@example.com");
 
         JsonContent<UserDto> result = json.write(userDto);
 
         assertThat(result).extractingJsonPathNumberValue("$.id").isEqualTo(1);
         assertThat(result).extractingJsonPathStringValue("$.name").isEqualTo("John");
-        assertThat(result).extractingJsonPathStringValue("$.email").isEqualTo("john@test.com");
+        assertThat(result).extractingJsonPathStringValue("$.email").isEqualTo("john@example.com");
     }
 }

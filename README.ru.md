@@ -1,216 +1,61 @@
-# ShareIt
-
 [English version](README.md)
 
-**ShareIt** — это RESTful веб-сервис для шаринга вещей между пользователями. Пользователи могут добавлять вещи для аренды, искать доступные предметы, бронировать их на определённые периоды и оставлять отзывы после использования.
+# ShareIt
 
-## 🚀 Возможности
+Сервис для совместного использования вещей. Владелец размещает объявление и подтверждает бронирования. Пользователь ищет доступную вещь, выбирает срок и после завершения подтверждённой брони может оставить отзыв. Если подходящей вещи ещё нет, её можно запросить на общей доске.
 
-### Пользователи
-- Создание, обновление, удаление пользователей
-- Валидация уникальности email
-
-### Вещи
-- CRUD операции с проверкой владельца
-- Полнотекстовый поиск по доступным вещам (название + описание)
-- Комментарии от пользователей, завершивших бронирование
-
-### Бронирования
-- Создание запросов на бронирование доступных вещей
-- Подтверждение/отклонение владельцем
-- Фильтрация по состоянию: `ALL`, `CURRENT`, `PAST`, `FUTURE`, `WAITING`, `REJECTED`
-- Просмотр бронирований как арендатор или как владелец
-- Информация о последнем/следующем бронировании для владельцев
-
-## 🛠 Технологии
-
-| Технология | Версия | Назначение |
-|------------|--------|------------|
-| Java | 17+ | Язык программирования |
-| Spring Boot | 3.5.x | Фреймворк приложения |
-| Spring Data JPA | 3.x | Работа с базой данных |
-| PostgreSQL | 16 | Продакшн база данных |
-| H2 | 2.x | База для тестирования |
-| Hibernate | 6.x | ORM |
-| Lombok | 1.18.x | Сокращение boilerplate |
-| Maven | 3.9.x | Сборка проекта |
-| Docker | 20+ | Контейнеризация |
-| Swagger/OpenAPI | 3.1 | Документация API |
-
-## 📋 Требования
-
-- JDK 17 или выше
-- Docker (для PostgreSQL)
-- Maven 3.9+ (или используйте встроенный `mvnw`)
-
-## 🏃 Быстрый старт
-
-### 1. Запуск базы данных PostgreSQL
-
-```bash
-docker run -d \
-  --name shareit-postgres \
-  -e POSTGRES_DB=shareit \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  -p 5432:5432 \
-  postgres:16-alpine
+```mermaid
+flowchart LR
+    Client[Клиент] -->|8080| Gateway[Шлюз]
+    Gateway -->|Проверенные запросы · 9090| API[Сервер ShareIt]
+    API --> People[Пользователи]
+    API --> Items[Вещи и запросы]
+    API --> Bookings[Бронирования и отзывы]
+    People & Items & Bookings --> DB[(PostgreSQL или H2)]
+    classDef edge fill:#e2ecff,stroke:#4267b2,color:#163267
+    classDef store fill:#dcf4eb,stroke:#268267,color:#124737
+    class Gateway,API edge
+    class DB store
 ```
 
-### 2. Сборка приложения
+## Локальный запуск
 
-```bash
-./mvnw clean package -DskipTests
+Нужны JDK 21 и Maven 3.9. В корне проекта выполните `mvn verify`. Maven запустит тесты и соберёт оба приложения на Spring Boot 3.5.9. Затем в отдельных терминалах запустите сначала сервер, потом шлюз.
+
+```sh
+java -jar server/target/shareit-server-0.0.1-SNAPSHOT.jar --spring.profiles.active=h2 --server.address=127.0.0.1
 ```
 
-### 3. Запуск приложения
-
-```bash
-java -jar target/shareit-0.0.1-SNAPSHOT.jar
+```sh
+java -jar gateway/target/shareit-gateway-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
-Или через Maven:
-```bash
-./mvnw spring-boot:run
+Профиль H2 хранит данные в памяти до остановки сервера. Для постоянного хранения в профиле по умолчанию используется PostgreSQL. Перед подключением отдельной базы проверьте [настройки сервера](server/src/main/resources/application.properties) и [схему](server/src/main/resources/schema.sql).
+
+## Как проверить бронирование
+
+Запросы отправляйте через [шлюз](http://127.0.0.1:8080/users). [Swagger UI](http://127.0.0.1:9090/swagger-ui/index.html) и [спецификацию OpenAPI](http://127.0.0.1:9090/v3/api-docs) отдаёт сервер.
+
+```sh
+curl -X POST http://127.0.0.1:8080/users -H "Content-Type: application/json" -d '{"name":"Owner","email":"owner@example.com"}'
 ```
 
-### 4. Доступ к приложению
+Создайте второго пользователя с другой почтой. Для действий в таблице передавайте идентификатор нужного участника в заголовке `X-Sharer-User-Id`. Сам заголовок не подтверждает личность.
 
-| Сервис | URL |
-|--------|-----|
-| API | http://localhost:8080 |
-| Swagger UI | http://localhost:8080/swagger-ui/index.html |
-| OpenAPI JSON | http://localhost:8080/v3/api-docs |
+| Участник | Запрос | Результат |
+| --- | --- | --- |
+| Владелец | `POST /items` | Публикация вещи с названием, описанием и признаком доступности. |
+| Пользователь | `GET /items/search?text=drill` | Поиск доступных вещей по названию и описанию без учёта регистра. |
+| Пользователь | `POST /bookings` | Бронирование по идентификатору вещи и датам начала и окончания. |
+| Владелец | `GET /bookings/owner?state=WAITING` | Список заявок на свои вещи, ожидающих решения. |
+| Владелец | `PATCH /bookings/{id}?approved=true` | Подтверждение заявки. Для отказа передайте `false`. |
+| Пользователь | `POST /items/{id}/comment` | Отзыв после окончания бронирования. |
+| Любой участник | `POST /requests` · `GET /requests/all` | Запрос нужной вещи или просмотр чужих запросов. |
 
-## 📡 API Эндпоинты
+## Где искать реализацию
 
-### Пользователи
-| Метод | Эндпоинт | Описание |
-|-------|----------|----------|
-| GET | `/users` | Получить всех пользователей |
-| GET | `/users/{id}` | Получить пользователя по ID |
-| POST | `/users` | Создать пользователя |
-| PATCH | `/users/{id}` | Обновить пользователя |
-| DELETE | `/users/{id}` | Удалить пользователя |
+- [Шлюз](gateway/src/main/java/ru/practicum/shareit) проверяет входные данные и передаёт HTTP-запросы.
+- [Сервер](server/src/main/java/ru/practicum/shareit) проверяет права участников и правила бронирования, работает с базой через Spring Data JPA.
+- [Тесты шлюза](gateway/src/test) и [сервера](server/src/test) проверяют DTO, сервисы, контроллеры и интеграционные сценарии.
 
-### Вещи
-| Метод | Эндпоинт | Описание |
-|-------|----------|----------|
-| GET | `/items` | Получить вещи владельца |
-| GET | `/items/{id}` | Получить вещь по ID |
-| GET | `/items/search?text=` | Поиск доступных вещей |
-| POST | `/items` | Создать вещь |
-| PATCH | `/items/{id}` | Обновить вещь |
-| POST | `/items/{id}/comment` | Добавить комментарий |
-
-### Бронирования
-| Метод | Эндпоинт | Описание |
-|-------|----------|----------|
-| GET | `/bookings` | Получить бронирования пользователя |
-| GET | `/bookings/{id}` | Получить бронирование по ID |
-| GET | `/bookings/owner` | Получить бронирования для вещей владельца |
-| POST | `/bookings` | Создать запрос на бронирование |
-| PATCH | `/bookings/{id}?approved=` | Подтвердить/отклонить бронирование |
-
-> **Примечание:** Все эндпоинты `/items` и `/bookings` требуют заголовок `X-Sharer-User-Id`.
-
-## 🧪 Тестирование
-
-### Запуск юнит-тестов
-```bash
-./mvnw test
-```
-
-### Запуск API-тестов (PowerShell)
-```powershell
-# Убедитесь, что сервер запущен
-powershell -ExecutionPolicy Bypass -File test-api-en.ps1
-```
-
-### Покрытие тестами
-Проект включает 81 тест, покрывающий:
-- CRUD операции с пользователями
-- CRUD операции с вещами и валидацию владельца
-- Жизненный цикл бронирования (создание → подтверждение/отклонение)
-- Фильтрацию бронирований по состоянию
-- Создание комментариев с валидацией бронирования
-- Сценарии обработки ошибок
-
-## 📁 Структура проекта
-
-```
-shareit/
-├── src/
-│   ├── main/
-│   │   ├── java/ru/practicum/shareit/
-│   │   │   ├── booking/          # Функционал бронирований
-│   │   │   ├── config/           # Конфигурация OpenAPI
-│   │   │   ├── exception/        # Глобальная обработка ошибок
-│   │   │   ├── item/             # Функционал вещей и комментариев
-│   │   │   ├── request/          # Функционал запросов на вещи
-│   │   │   └── user/             # Функционал пользователей
-│   │   └── resources/
-│   │       ├── application.properties
-│   │       ├── application-test.properties
-│   │       └── schema.sql
-│   └── test/
-│       └── java/ru/practicum/shareit/
-├── test-api-en.ps1               # Скрипт API-тестов
-├── pom.xml
-├── mvnw / mvnw.cmd
-└── README.md
-```
-
-## ⚙️ Конфигурация
-
-### application.properties
-```properties
-# База данных
-spring.datasource.url=jdbc:postgresql://localhost:5432/shareit
-spring.datasource.username=postgres
-spring.datasource.password=postgres
-
-# JPA
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.open-in-view=false
-
-# Сервер
-server.port=8080
-```
-
-### Переменные окружения
-| Переменная | По умолчанию | Описание |
-|------------|--------------|----------|
-| `DB_HOST` | localhost | Хост базы данных |
-| `DB_PORT` | 5432 | Порт базы данных |
-| `DB_NAME` | shareit | Имя базы данных |
-| `DB_USER` | postgres | Пользователь БД |
-| `DB_PASS` | postgres | Пароль БД |
-
-## 🐳 Docker команды
-
-```bash
-# Запуск PostgreSQL
-docker start shareit-postgres
-
-# Остановка PostgreSQL
-docker stop shareit-postgres
-
-# Просмотр логов
-docker logs shareit-postgres
-
-# Подключение к базе данных
-docker exec -it shareit-postgres psql -U postgres -d shareit
-
-# Очистка всех данных
-docker exec shareit-postgres psql -U postgres -d shareit \
-  -c "TRUNCATE TABLE comments, bookings, items, users RESTART IDENTITY CASCADE;"
-```
-
-## 📝 Лицензия
-
-Этот проект лицензирован под MIT License — см. файл [LICENSE](LICENSE) для деталей.
-
----
-
-Английская документация: [README.md](README.md).
+[Лицензия MIT](LICENSE)

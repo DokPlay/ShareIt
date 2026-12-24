@@ -44,7 +44,7 @@ class ItemControllerIntegrationTest {
         itemRepository.deleteAll();
         userRepository.deleteAll();
 
-        UserDto userDto = new UserDto(null, "Owner", "owner@email.com");
+        UserDto userDto = new UserDto(null, "Owner", "owner@example.com");
         String response = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userDto)))

@@ -55,7 +55,7 @@ class BookingControllerIntegrationTest {
         userRepository.deleteAll();
 
         // Create owner
-        UserDto ownerDto = new UserDto(null, "Owner", "owner@email.com");
+        UserDto ownerDto = new UserDto(null, "Owner", "owner@example.com");
         String ownerResponse = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(ownerDto)))
@@ -63,7 +63,7 @@ class BookingControllerIntegrationTest {
         ownerId = objectMapper.readValue(ownerResponse, UserDto.class).getId();
 
         // Create booker
-        UserDto bookerDto = new UserDto(null, "Booker", "booker@email.com");
+        UserDto bookerDto = new UserDto(null, "Booker", "booker@example.com");
         String bookerResponse = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(bookerDto)))

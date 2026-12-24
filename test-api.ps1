@@ -10,13 +10,13 @@ Write-Host "`n1. СОЗДАНИЕ ПОЛЬЗОВАТЕЛЕЙ" -ForegroundColor Y
 Write-Host "----------------------------------------"
 
 $user1 = @{
-    name = "Иван Петров"
-    email = "ivan@mail.ru"
+    name = "Владелец"
+    email = "owner@example.com"
 } | ConvertTo-Json -Compress
 
 $user2 = @{
-    name = "Мария Сидорова"  
-    email = "maria@mail.ru"
+    name = "Арендатор"
+    email = "borrower@example.com"
 } | ConvertTo-Json -Compress
 
 try {
@@ -224,7 +224,7 @@ foreach ($state in $states) {
 Write-Host "`n14. ОБНОВЛЕНИЕ ПОЛЬЗОВАТЕЛЯ" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
 $updateUser = @{
-    name = "Иван Петрович"
+    name = "Владелец после изменения"
 } | ConvertTo-Json -Compress
 
 try {

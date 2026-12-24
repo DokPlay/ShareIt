@@ -43,7 +43,7 @@ class BookingControllerTest {
         );
 
         ItemDto itemDto = new ItemDto(1L, "Test Item", "Desc", true, null);
-        UserDto bookerDto = new UserDto(2L, "Booker", "booker@email.com");
+        UserDto bookerDto = new UserDto(2L, "Booker", "booker@example.com");
         BookingDto outputDto = new BookingDto(
                 1L,
                 inputDto.getStart(),
@@ -105,7 +105,7 @@ class BookingControllerTest {
     @Test
     void getBooking_Success() throws Exception {
         ItemDto itemDto = new ItemDto(1L, "Test Item", "Desc", true, null);
-        UserDto bookerDto = new UserDto(2L, "Booker", "booker@email.com");
+        UserDto bookerDto = new UserDto(2L, "Booker", "booker@example.com");
         BookingDto outputDto = new BookingDto(
                 1L,
                 LocalDateTime.now().plusDays(1),
@@ -139,7 +139,7 @@ class BookingControllerTest {
     @Test
     void approveBooking_Approve_Success() throws Exception {
         ItemDto itemDto = new ItemDto(1L, "Test Item", "Desc", true, null);
-        UserDto bookerDto = new UserDto(2L, "Booker", "booker@email.com");
+        UserDto bookerDto = new UserDto(2L, "Booker", "booker@example.com");
         BookingDto outputDto = new BookingDto(
                 1L,
                 LocalDateTime.now().plusDays(1),
@@ -163,7 +163,7 @@ class BookingControllerTest {
     @Test
     void approveBooking_Reject_Success() throws Exception {
         ItemDto itemDto = new ItemDto(1L, "Test Item", "Desc", true, null);
-        UserDto bookerDto = new UserDto(2L, "Booker", "booker@email.com");
+        UserDto bookerDto = new UserDto(2L, "Booker", "booker@example.com");
         BookingDto outputDto = new BookingDto(
                 1L,
                 LocalDateTime.now().plusDays(1),
@@ -209,7 +209,7 @@ class BookingControllerTest {
     @Test
     void getAllByBooker_Success() throws Exception {
         ItemDto itemDto = new ItemDto(1L, "Test Item", "Desc", true, null);
-        UserDto bookerDto = new UserDto(2L, "Booker", "booker@email.com");
+        UserDto bookerDto = new UserDto(2L, "Booker", "booker@example.com");
         List<BookingDto> bookings = List.of(
                 new BookingDto(1L, LocalDateTime.now().plusDays(1), LocalDateTime.now().plusDays(2),
                         itemDto, bookerDto, BookingStatus.WAITING)
@@ -242,7 +242,7 @@ class BookingControllerTest {
     @Test
     void getAllByOwner_Success() throws Exception {
         ItemDto itemDto = new ItemDto(1L, "Test Item", "Desc", true, null);
-        UserDto bookerDto = new UserDto(2L, "Booker", "booker@email.com");
+        UserDto bookerDto = new UserDto(2L, "Booker", "booker@example.com");
         List<BookingDto> bookings = List.of(
                 new BookingDto(1L, LocalDateTime.now().plusDays(1), LocalDateTime.now().plusDays(2),
                         itemDto, bookerDto, BookingStatus.WAITING)

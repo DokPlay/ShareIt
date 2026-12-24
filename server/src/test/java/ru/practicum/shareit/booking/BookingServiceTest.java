@@ -53,8 +53,8 @@ class BookingServiceTest {
         itemRepository.deleteAll();
         userRepository.deleteAll();
 
-        owner = userService.create(new UserDto(null, "Owner", "owner@email.com"));
-        booker = userService.create(new UserDto(null, "Booker", "booker@email.com"));
+        owner = userService.create(new UserDto(null, "Owner", "owner@example.com"));
+        booker = userService.create(new UserDto(null, "Booker", "booker@example.com"));
         item = itemService.create(owner.getId(), 
             new ItemDto(null, "Test Item", "Test Description", true, null));
     }
@@ -244,7 +244,7 @@ class BookingServiceTest {
         );
         BookingDto created = bookingService.create(booker.getId(), dto);
 
-        UserDto other = userService.create(new UserDto(null, "Other", "other@email.com"));
+        UserDto other = userService.create(new UserDto(null, "Other", "other@example.com"));
 
         assertThrows(NotFoundException.class, () -> 
             bookingService.getById(other.getId(), created.getId()));

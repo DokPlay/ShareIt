@@ -48,8 +48,8 @@ class ItemServiceTest {
         itemRepository.deleteAll();
         userRepository.deleteAll();
 
-        owner = userService.create(new UserDto(null, "Owner", "owner@email.com"));
-        booker = userService.create(new UserDto(null, "Booker", "booker@email.com"));
+        owner = userService.create(new UserDto(null, "Owner", "owner@example.com"));
+        booker = userService.create(new UserDto(null, "Booker", "booker@example.com"));
     }
 
     @Test

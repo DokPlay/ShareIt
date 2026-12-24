@@ -33,8 +33,8 @@ class ItemRequestServiceTest {
 
     @BeforeEach
     void setUp() {
-        requestor = userService.create(new UserDto(null, "Requestor", "req@mail.com"));
-        owner = userService.create(new UserDto(null, "Owner", "own@mail.com"));
+        requestor = userService.create(new UserDto(null, "Requestor", "req@example.com"));
+        owner = userService.create(new UserDto(null, "Owner", "own@example.com"));
     }
 
     @Test

@@ -2,7 +2,6 @@ package ru.practicum.shareit.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.info.Contact;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,9 +14,6 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("ShareIt API")
                         .version("1.0")
-                        .description("API для сервиса шеринга вещей ShareIt")
-                        .contact(new Contact()
-                                .name("Practicum")
-                                .email("support@practicum.ru")));
+                        .description("API для сервиса шеринга вещей ShareIt"));
     }
 }

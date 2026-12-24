@@ -1,216 +1,61 @@
-# ShareIt
-
 [Русская версия](README.ru.md)
 
-**ShareIt** is a RESTful web service for sharing items between users. Users can add items for sharing, search for available items, book them for specific periods, and leave comments after use.
+# ShareIt
 
-## 🚀 Features
+A two-service Java API for lending items. Owners list equipment and approve booking requests. Borrowers search available listings, reserve a time slot and comment after an approved booking ends. A separate request board lets users ask for an item that has yet to be listed.
 
-### Users
-- Create, update, delete users
-- Email uniqueness validation
-
-### Items
-- CRUD operations for items with ownership checks
-- Full-text search across available items (name + description)
-- Comments from users who completed bookings
-
-### Bookings
-- Create booking requests for available items
-- Owner approval/rejection workflow
-- Filter bookings by state: `ALL`, `CURRENT`, `PAST`, `FUTURE`, `WAITING`, `REJECTED`
-- View bookings as booker or as item owner
-- Last/next booking info for item owners
-
-## 🛠 Tech Stack
-
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| Java | 17+ | Programming language |
-| Spring Boot | 3.5.x | Application framework |
-| Spring Data JPA | 3.x | Database access |
-| PostgreSQL | 16 | Production database |
-| H2 | 2.x | Testing database |
-| Hibernate | 6.x | ORM |
-| Lombok | 1.18.x | Boilerplate reduction |
-| Maven | 3.9.x | Build tool |
-| Docker | 20+ | Containerization |
-| Swagger/OpenAPI | 3.1 | API documentation |
-
-## 📋 Prerequisites
-
-- JDK 17 or higher
-- Docker and Docker Compose (for PostgreSQL)
-- Maven 3.9+ (or use included wrapper `mvnw`)
-
-## 🏃 Quick Start
-
-### 1. Start PostgreSQL Database
-
-```bash
-docker run -d \
-  --name shareit-postgres \
-  -e POSTGRES_DB=shareit \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  -p 5432:5432 \
-  postgres:16-alpine
+```mermaid
+flowchart LR
+    Client[HTTP client] -->|8080| Gateway[Gateway]
+    Gateway -->|Validated requests · 9090| API[ShareIt server]
+    API --> People[Users]
+    API --> Items[Items & requests]
+    API --> Bookings[Bookings & comments]
+    People & Items & Bookings --> DB[(PostgreSQL or H2)]
+    classDef edge fill:#e2ecff,stroke:#4267b2,color:#163267
+    classDef store fill:#dcf4eb,stroke:#268267,color:#124737
+    class Gateway,API edge
+    class DB store
 ```
 
-### 2. Build the Application
+## Run a local demo
 
-```bash
-./mvnw clean package -DskipTests
+Use JDK 21 and Maven 3.9. From the repository root, run `mvn verify` to test and package both Spring Boot 3.5.9 services. Start the server and gateway in separate terminals, in that order.
+
+```sh
+java -jar server/target/shareit-server-0.0.1-SNAPSHOT.jar --spring.profiles.active=h2 --server.address=127.0.0.1
 ```
 
-### 3. Run the Application
-
-```bash
-java -jar target/shareit-0.0.1-SNAPSHOT.jar
+```sh
+java -jar gateway/target/shareit-gateway-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
-Or using Maven:
-```bash
-./mvnw spring-boot:run
+The H2 profile stores data in memory for the lifetime of the server. The default profile uses PostgreSQL. See [server settings](server/src/main/resources/application.properties) and [schema](server/src/main/resources/schema.sql) before configuring a persistent instance.
+
+## Try the booking flow
+
+Send requests through the [gateway](http://127.0.0.1:8080/users). The [interactive API reference](http://127.0.0.1:9090/swagger-ui/index.html) and [OpenAPI document](http://127.0.0.1:9090/v3/api-docs) run on the server.
+
+```sh
+curl -X POST http://127.0.0.1:8080/users -H "Content-Type: application/json" -d '{"name":"Owner","email":"owner@example.com"}'
 ```
 
-### 4. Access the Application
+Create a second user with a different email. Use the returned IDs in the `X-Sharer-User-Id` header for the relevant role. The header identifies a user and does not authenticate them.
 
-| Service | URL |
-|---------|-----|
-| API | http://localhost:8080 |
-| Swagger UI | http://localhost:8080/swagger-ui/index.html |
-| OpenAPI JSON | http://localhost:8080/v3/api-docs |
+| Role | Request | Result |
+| --- | --- | --- |
+| Owner | `POST /items` | Publish an item with a name, description and availability. |
+| Borrower | `GET /items/search?text=drill` | Match available items by name or description, ignoring case. |
+| Borrower | `POST /bookings` | Submit an item ID and a future start and end time. |
+| Owner | `GET /bookings/owner?state=WAITING` | Review requests for the owner's items. |
+| Owner | `PATCH /bookings/{id}?approved=true` | Approve a request. Use `false` to decline. |
+| Borrower | `POST /items/{id}/comment` | Comment after the booking ends. |
+| Either | `POST /requests` · `GET /requests/all` | Ask for an item or browse other users' requests. |
 
-## 📡 API Endpoints
+## Code map
 
-### Users
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/users` | Get all users |
-| GET | `/users/{id}` | Get user by ID |
-| POST | `/users` | Create user |
-| PATCH | `/users/{id}` | Update user |
-| DELETE | `/users/{id}` | Delete user |
+- [Gateway](gateway/src/main/java/ru/practicum/shareit) validates input and forwards HTTP requests.
+- [Server](server/src/main/java/ru/practicum/shareit) handles permissions, booking rules and persistence with Spring Data JPA.
+- [Gateway tests](gateway/src/test) and [server tests](server/src/test) cover DTOs, services, controllers and integration scenarios.
 
-### Items
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/items` | Get owner's items |
-| GET | `/items/{id}` | Get item by ID |
-| GET | `/items/search?text=` | Search available items |
-| POST | `/items` | Create item |
-| PATCH | `/items/{id}` | Update item |
-| POST | `/items/{id}/comment` | Add comment |
-
-### Bookings
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/bookings` | Get user's bookings |
-| GET | `/bookings/{id}` | Get booking by ID |
-| GET | `/bookings/owner` | Get bookings for owner's items |
-| POST | `/bookings` | Create booking request |
-| PATCH | `/bookings/{id}?approved=` | Approve/reject booking |
-
-> **Note:** All `/items` and `/bookings` endpoints require `X-Sharer-User-Id` header.
-
-## 🧪 Testing
-
-### Run Unit Tests
-```bash
-./mvnw test
-```
-
-### Run API Tests (PowerShell)
-```powershell
-# Ensure server is running first
-powershell -ExecutionPolicy Bypass -File test-api-en.ps1
-```
-
-### Test Coverage
-The project includes 81 tests covering:
-- User CRUD operations
-- Item CRUD operations with ownership validation
-- Booking lifecycle (create → approve/reject)
-- Booking state filtering
-- Comment creation with booking validation
-- Error handling scenarios
-
-## 📁 Project Structure
-
-```
-shareit/
-├── src/
-│   ├── main/
-│   │   ├── java/ru/practicum/shareit/
-│   │   │   ├── booking/          # Booking feature
-│   │   │   ├── config/           # OpenAPI configuration
-│   │   │   ├── exception/        # Global error handling
-│   │   │   ├── item/             # Item & Comment feature
-│   │   │   ├── request/          # Item request feature
-│   │   │   └── user/             # User feature
-│   │   └── resources/
-│   │       ├── application.properties
-│   │       ├── application-test.properties
-│   │       └── schema.sql
-│   └── test/
-│       └── java/ru/practicum/shareit/
-├── test-api-en.ps1               # API test script
-├── pom.xml
-├── mvnw / mvnw.cmd
-└── README.md
-```
-
-## ⚙️ Configuration
-
-### application.properties
-```properties
-# Database
-spring.datasource.url=jdbc:postgresql://localhost:5432/shareit
-spring.datasource.username=postgres
-spring.datasource.password=postgres
-
-# JPA
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.open-in-view=false
-
-# Server
-server.port=8080
-```
-
-### Environment Variables
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DB_HOST` | localhost | Database host |
-| `DB_PORT` | 5432 | Database port |
-| `DB_NAME` | shareit | Database name |
-| `DB_USER` | postgres | Database user |
-| `DB_PASS` | postgres | Database password |
-
-## 🐳 Docker Commands
-
-```bash
-# Start PostgreSQL
-docker start shareit-postgres
-
-# Stop PostgreSQL
-docker stop shareit-postgres
-
-# View logs
-docker logs shareit-postgres
-
-# Connect to database
-docker exec -it shareit-postgres psql -U postgres -d shareit
-
-# Clear all data
-docker exec shareit-postgres psql -U postgres -d shareit \
-  -c "TRUNCATE TABLE comments, bookings, items, users RESTART IDENTITY CASCADE;"
-```
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-For Russian documentation, see [README.ru.md](README.ru.md).
+[MIT license](LICENSE)

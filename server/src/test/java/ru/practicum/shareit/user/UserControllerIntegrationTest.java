@@ -37,7 +37,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void createUser_Success() throws Exception {
-        UserDto userDto = new UserDto(null, "Test User", "test@email.com");
+        UserDto userDto = new UserDto(null, "Test User", "test@example.com");
 
         mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -45,18 +45,18 @@ class UserControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", notNullValue()))
                 .andExpect(jsonPath("$.name", is("Test User")))
-                .andExpect(jsonPath("$.email", is("test@email.com")));
+                .andExpect(jsonPath("$.email", is("test@example.com")));
     }
 
     @Test
     void createUser_DuplicateEmail_Returns409() throws Exception {
-        UserDto user1 = new UserDto(null, "User 1", "same@email.com");
+        UserDto user1 = new UserDto(null, "User 1", "same@example.com");
         mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(user1)))
                 .andExpect(status().isOk());
 
-        UserDto user2 = new UserDto(null, "User 2", "same@email.com");
+        UserDto user2 = new UserDto(null, "User 2", "same@example.com");
         mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(user2)))
@@ -65,7 +65,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void updateUser_Success() throws Exception {
-        UserDto userDto = new UserDto(null, "Original", "original@email.com");
+        UserDto userDto = new UserDto(null, "Original", "original@example.com");
         String response = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userDto)))
@@ -79,12 +79,12 @@ class UserControllerIntegrationTest {
                 .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name", is("Updated")))
-                .andExpect(jsonPath("$.email", is("original@email.com")));
+                .andExpect(jsonPath("$.email", is("original@example.com")));
     }
 
     @Test
     void getUser_Success() throws Exception {
-        UserDto userDto = new UserDto(null, "Test User", "test@email.com");
+        UserDto userDto = new UserDto(null, "Test User", "test@example.com");
         String response = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userDto)))
@@ -107,11 +107,11 @@ class UserControllerIntegrationTest {
     void getAllUsers_Success() throws Exception {
         mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new UserDto(null, "User 1", "user1@email.com"))));
+                .content(objectMapper.writeValueAsString(new UserDto(null, "User 1", "user1@example.com"))));
         
         mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new UserDto(null, "User 2", "user2@email.com"))));
+                .content(objectMapper.writeValueAsString(new UserDto(null, "User 2", "user2@example.com"))));
 
         mockMvc.perform(get("/users"))
                 .andExpect(status().isOk())
@@ -120,7 +120,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void deleteUser_Success() throws Exception {
-        UserDto userDto = new UserDto(null, "Test User", "test@email.com");
+        UserDto userDto = new UserDto(null, "Test User", "test@example.com");
         String response = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userDto)))

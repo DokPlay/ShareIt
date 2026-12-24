@@ -52,7 +52,7 @@ class ItemRequestControllerIntegrationTest {
         userRepository.deleteAll();
 
         // Create requestor
-        UserDto requestorDto = new UserDto(null, "Requestor", "requestor@email.com");
+        UserDto requestorDto = new UserDto(null, "Requestor", "requestor@example.com");
         String requestorResponse = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(requestorDto)))
@@ -60,7 +60,7 @@ class ItemRequestControllerIntegrationTest {
         requestorId = objectMapper.readValue(requestorResponse, UserDto.class).getId();
 
         // Create owner
-        UserDto ownerDto = new UserDto(null, "Owner", "owner@email.com");
+        UserDto ownerDto = new UserDto(null, "Owner", "owner@example.com");
         String ownerResponse = mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(ownerDto)))
